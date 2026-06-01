@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Estoque Pescados</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#eef5f7;
+}
+
+.tela{
+display:none;
+padding:15px;
+}
+
+.ativa{
+display:block;
+}
+
+video{
+width:100%;
+height:60vh;
+object-fit:cover;
+border-radius:10px;
+}
+
+.rodape{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:#fff;
+padding:10px;
+box-shadow:0 -2px 10px rgba(0,0,0,.2);
+text-align:center;
+}
+
+button{
+padding:10px;
+margin:4px;
+border:none;
+border-radius:8px;
+background:#0088cc;
+color:white;
+font-size:15px;
+}
+
+input{
+width:100%;
+padding:8px;
+margin:5px 0;
+box-sizing:border-box;
+}
+
+.card{
+background:white;
+padding:10px;
+margin-top:10px;
+border-radius:10px;
+box-shadow:0 0 5px rgba(0,0,0,.2);
+}
+
+textarea{
+width:100%;
+height:250px;
+}
+
+h2{
+text-align:center;
+}
+</style>
+</head>
+<body>
+
+<!-- TELA 1 -->
+<div class="tela ativa" id="tela1">
+
+<video autoplay muted loop controls>
+<source src="https://coherent-orange-jcuxn15zcg.edgeone.app/VID_20260524_151316.mp4">
+</video>
+
+<div class="rodape">
+<div id="relogio"></div>
+
+<button onclick="abrirTela('estoque')">
+🗓️ Estoque
+</button>
+</div>
+
+</div>
+
+<!-- MENU ESTOQUE -->
+<div class="tela" id="estoque">
+
+<h2>Controle de Estoque</h2>
+
+<button onclick="abrirTela('frescos')">🐟 Câmara Peixes Frescos</button>
+
+<button onclick="abrirTela('congelados')">❄️ Câmara Congelados</button>
+
+<button onclick="abrirTela('peixes')">🐟 Peixes</button>
+
+<button onclick="abrirTela('bebidas')">🍾 Bebidas</button>
+
+<button onclick="abrirTela('mercearia')">🛒 Mercearia</button>
+
+<button onclick="abrirTela('fechamento')">💼 Fechamento</button>
+
+<br><br>
+
+<button onclick="abrirTela('tela1')">Voltar</button>
+
+</div>
+
+<!-- FRESCOS -->
+<div class="tela" id="frescos">
+
+<h2>🐟 Câmara de Peixes Frescos</h2>
+
+<button onclick="novoProduto('frescos')">
+Incluir Novo Produto
+</button>
+
+<div id="lista_frescos"></div>
+
+<button onclick="abrirTela('estoque')">Voltar</button>
+
+</div>
+
+<!-- CONGELADOS -->
+<div class="tela" id="congelados">
+
+<h2>❄️ Câmara de Peixes Congelados</h2>
+
+<button onclick="novoProduto('congelados')">
+Incluir Novo Produto
+</button>
+
+<div id="lista_congelados"></div>
+
+<button onclick="abrirTela('estoque')">Voltar</button>
+
+</div>
+
+<!-- PEIXES -->
+<div class="tela" id="peixes">
+
+<h2>🐟 Peixes</h2>
+
+<button onclick="novoProduto('peixes')">
+Incluir Novo Produto
+</button>
+
+<div id="lista_peixes"></div>
+
+<button onclick="abrirTela('estoque')">Voltar</button>
+
+</div>
+
+<!-- BEBIDAS -->
+<div class="tela" id="bebidas">
+
+<h2>🍾 Bebidas</h2>
+
+<button onclick="novoProduto('bebidas',true)">
+Incluir Novo Produto
+</button>
+
+<div id="lista_bebidas"></div>
+
+<button onclick="abrirTela('estoque')">Voltar</button>
+
+</div>
+
+<!-- MERCEARIA -->
+<div class="tela" id="mercearia">
+
+<h2>🛒 Mercearia</h2>
+
+<button onclick="novoProduto('mercearia',true)">
+Incluir Novo Produto
+</button>
+
+<div id="lista_mercearia"></div>
+
+<button onclick="abrirTela('estoque')">Voltar</button>
+
+</div>
+
+<!-- FECHAMENTO -->
+<div class="tela" id="fechamento">
+
+<h2>💼 Fechamento</h2>
+
+<button onclick="gerarTXT('frescos')">
+🐟 Câmara Frescos
+</button>
+
+<button onclick="gerarTXT('congelados')">
+❄️ Câmara Congelados
+</button>
+
+<button onclick="gerarTXT('peixes')">
+🐟 Peixes
+</button>
+
+<button onclick="gerarTXT('bebidas')">
+🍾 Bebidas
+</button>
+
+<button onclick="gerarTXT('mercearia')">
+🛒 Mercearia
+</button>
+
+<br><br>
+
+<textarea id="txtRelatorio"></textarea>
+
+<br>
+
+<button onclick="copiarTXT()">
+Copiar TXT
+</button>
+
+<button onclick="abrirTela('estoque')">
+Voltar
+</button>
+
+</div>
+
+<script>
+
+function abrirTela(id){
+
+document.querySelectorAll('.tela')
+.forEach(t=>t.classList.remove('ativa'));
+
+document.getElementById(id)
+.classList.add('ativa');
+
+renderizarTudo();
+
+}
+
+function atualizarRelogio(){
+
+let agora=new Date();
+
+let dias=[
+'Domingo',
+'Segunda',
+'Terça',
+'Quarta',
+'Quinta',
+'Sexta',
+'Sábado'
+];
+
+document.getElementById('relogio').innerHTML=
+dias[agora.getDay()]+" "+
+agora.toLocaleDateString()+
+" "+
+agora.toLocaleTimeString();
+
+}
+
+setInterval(atualizarRelogio,1000);
+
+function obter(cat){
+return JSON.parse(localStorage.getItem(cat)||'[]');
+}
+
+function salvar(cat,dados){
+localStorage.setItem(cat,JSON.stringify(dados));
+}
+
+function novoProduto(cat){
+
+let nome=prompt("Nome Produto");
+
+if(!nome)return;
+
+let entrada=parseFloat(prompt("Entrada KG")||0);
+
+let saida=parseFloat(prompt("Saída KG")||0);
+
+let custo=prompt("Custo Venda (opcional)")||"";
+
+let atual=entrada-saida;
+
+let lista=obter(cat);
+
+lista.push({
+nome,
+entrada,
+saida,
+atual,
+custo
+});
+
+salvar(cat,lista);
+
+renderizar(cat);
+
+}
+
+function excluir(cat,i){
+
+let lista=obter(cat);
+
+lista.splice(i,1);
+
+salvar(cat,lista);
+
+renderizar(cat);
+
+}
+
+function editar(cat,i){
+
+let lista=obter(cat);
+
+lista[i].entrada=
+parseFloat(prompt(
+"Entrada",
+lista[i].entrada));
+
+lista[i].saida=
+parseFloat(prompt(
+"Saída",
+lista[i].saida));
+
+lista[i].atual=
+lista[i].entrada-lista[i].saida;
+
+salvar(cat,lista);
+
+renderizar(cat);
+
+}
+
+function renderizar(cat){
+
+let lista=obter(cat);
+
+let div=document.getElementById(
+"lista_"+cat);
+
+if(!div)return;
+
+div.innerHTML="";
+
+lista.forEach((p,i)=>{
+
+div.innerHTML+=`
+
+<div class="card">
+
+<b>${p.nome}</b><br>
+
+Entrada: ${p.entrada} kg<br>
+
+Saída: ${p.saida} kg<br>
+
+Atual: ${p.atual} kg<br>
+
+${p.custo?
+"Custo Venda: R$ "+p.custo+"<br>"
+:""}
+
+<button onclick="editar('${cat}',${i})">
+Editar
+</button>
+
+<button onclick="excluir('${cat}',${i})">
+Excluir
+</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+function renderizarTudo(){
+
+renderizar('frescos');
+renderizar('congelados');
+renderizar('peixes');
+renderizar('bebidas');
+renderizar('mercearia');
+
+}
+
+function gerarTXT(cat){
+
+let lista=obter(cat);
+
+let agora=new Date();
+
+let txt="";
+
+txt+="RELATÓRIO "+cat.toUpperCase()+"\n\n";
+
+txt+=agora.toLocaleString()+"\n\n";
+
+lista.forEach(p=>{
+
+txt+=
+p.nome+
+" - Estoque Atual: "+
+p.atual+
+" kg";
+
+if(p.custo)
+txt+=" - Venda: R$ "+p.custo;
+
+txt+="\n";
+
+});
+
+document.getElementById(
+'txtRelatorio'
+).value=txt;
+
+}
+
+function copiarTXT(){
+
+let txt=
+document.getElementById(
+'txtRelatorio'
+);
+
+txt.select();
+
+document.execCommand("copy");
+
+alert("TXT copiado");
+
+}
+
+renderizarTudo();
+
+</script>
+
+</body>
+</html>
